@@ -43,6 +43,11 @@ FUENTES = os.path.join(GALERIA, "_fuentes")
 MERCADO = os.path.join(FUENTES, "mercado")
 SEGURIDAD = os.path.join(FUENTES, "seguridad_ia.json")
 CLIENTE_AGENTICO = os.path.join(FUENTES, "cliente_agentico.json")
+# Casos de uso transversales (D204): fichas con la misma estructura que un sector, fuera de «mercado» para que no cuenten como sector
+TRANSVERSALES = os.path.join(FUENTES, "transversales")
+TRANSV = [("personas", "Personas y talento: perfiles júnior, formación y carrera", "People and talent: junior profiles, training and careers"),
+          ("seguridad_con_ia", "Usar la IA para probar y proteger", "Using AI to test and protect"),
+          ("canales_nuevos", "Canales nuevos con el cliente", "New customer channels")]
 REFERENCIAS = os.path.join(AQUI, "..", "..", "build", "referencias")
 
 # orden y nombre de los sectores (los que no tienen registro de ejemplo muestran solo el mercado)
@@ -262,8 +267,8 @@ def citas(ids, refs, numero):
     return "".join(f'<sup><a href="#{numero[i]}" class="cita">{numero[i].split("-")[-1]}</a></sup>' for i in ids)
 
 
-def mercado(sector, nombre, refs, lang, con_ejemplo):
-    ruta = os.path.join(MERCADO, f"{sector}.json")
+def mercado(sector, nombre, refs, lang, con_ejemplo, carpeta=MERCADO):
+    ruta = os.path.join(carpeta, f"{sector}.json")
     if not os.path.exists(ruta):
         return ""
     m = json.load(open(ruta, encoding="utf-8"))
@@ -368,6 +373,22 @@ def bloque_transversal(ruta, nombre, pref, ancla, titulo, intro, etiqueta_contro
             f'<h3>{"Fuentes" if es else "Sources"}</h3><ol class="fuentes">{lista_f}</ol></details>')
     return f'<h2 id="{lang}-{ancla}">{e(titulo)}</h2><p>{e(intro)}</p>' + "".join(bloques)
 
+def transversales(refs, lang):
+    """Casos de uso transversales (D204): personas, seguridad con IA y canales nuevos. Sin fichas, la página queda como estaba."""
+    es = lang == "es"
+    bloques = "".join(mercado(s, n[0 if es else 1], refs, lang, False, TRANSVERSALES) for s, *n in TRANSV)
+    if not bloques:
+        return ""
+    total = sum(len(json.load(open(f, encoding="utf-8"))["casos"]) for f in glob.glob(os.path.join(TRANSVERSALES, "*.json")))
+    titulo = f"Casos de uso transversales ({total} casos de uso)" if es else f"Cross-cutting use cases ({total} use cases)"
+    intro = ("Asuntos que afectan a casi cualquier compañía, sea cual sea su sector: qué hacer con los perfiles júnior y con la formación, cómo usar la IA para probar y proteger, "
+             "y qué canales nuevos abre con los clientes. Son un punto de partida, no una lista completa. Un caso sin ejemplo comprobado en una fuente primaria lo dice."
+             if es else
+             "Matters that affect almost any company, whatever its sector: what to do with junior profiles and training, how to use AI to test and protect, "
+             "and which new channels it opens with customers. They are a starting point, not a complete list. A case with no verified example in a primary source says so.")
+    return f'<h2 id="{lang}-transversales">{e(titulo)}</h2><p>{e(intro)}</p>' + bloques
+
+
 def seguridad_ia(refs, lang):
     """Bloque transversal «Seguridad de la IA» (D159). Sin el JSON, la página queda como estaba."""
     titulo = {"es": "Seguridad de la IA: compañías y soluciones ({total} soluciones)", "en": "AI security: companies and solutions ({total} solutions)"}
@@ -414,6 +435,7 @@ def pagina(resultados, refs):
             pymes = f'<h3 id="{lang}-pymes">{titulo}</h3><p>{e(intro)}</p>' + pymes
         bloques = general + pymes
         plantilla = plantilla.replace(f"__TARJETAS_{lang.upper()}__", tarjetas).replace(f"__MERCADO_{lang.upper()}__", bloques)
+        plantilla = plantilla.replace(f"__TRANSVERSALES_{lang.upper()}__", transversales(refs, lang))
         plantilla = plantilla.replace(f"__SEGURIDAD_IA_{lang.upper()}__", seguridad_ia(refs, lang))
         plantilla = plantilla.replace(f"__CLIENTE_AGENTICO_{lang.upper()}__", cliente_agentico(refs, lang))
     n_casos = sum(len(json.load(open(f, encoding="utf-8"))["casos"]) for f in glob.glob(os.path.join(MERCADO, "*.json")))
