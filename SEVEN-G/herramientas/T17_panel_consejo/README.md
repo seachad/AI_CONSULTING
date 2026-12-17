@@ -97,6 +97,8 @@ El conector no escribe `__pycache__` (`sys.dont_write_bytecode`).
 
 **Casos de uso transversales (D204).** Tres fichas con la misma estructura que un sector, en `galeria/_fuentes/transversales/` (`personas`, `seguridad_con_ia`, `canales_nuevos`): no cuentan como sector. Cada caso fija su esfera y su nivel. Un caso sin ejemplo comprobado en una fuente primaria lo dice en su descripción y no lleva fuentes. Para añadir un bloque: ficha en esa carpeta y una línea en `TRANSV` de `galeria.py`.
 
+**Detalle de un caso (D205).** Un caso puede llevar cinco campos opcionales, en español e inglés: `problema_`, `como_funciona_`, `datos_`, `riesgos_` y `medicion_` (`_es` y `_en`). Con ellos, la tarjeta dice el problema, cómo funciona, qué datos necesita, sus riesgos y controles y cómo se mide. Es descripción general: sin cifras y sin nombres de compañías. Van los cinco y en los dos idiomas, o ninguno. Hoy los llevan banca, seguros y el bloque común.
+
 **Casos en tarjetas (D201).** En la página, cada caso de uso es una tarjeta desplegable con tres etiquetas: tecnología, esfera de SPHERES y nivel de ambición (optimizar, aumentar, transformar o habilitación). Al abrirla muestra la descripción, las técnicas habituales de esa tecnología y las fuentes del caso. «Hacia dónde se mueve» y «Cifras» son también tarjetas, antes de los casos; al abrir una se cierran las demás del sector. La esfera y el nivel son orientativos: `galeria.py` los deduce de la función y de la palanca del caso. Para fijarlos a mano, añada al caso de su ficha (`galeria/_fuentes/mercado/<sector>.json`) los campos opcionales `esfera` ("01" a "09"), `ambicion` (`optimizar`, `aumentar`, `transformar` o `habilitacion`), `tecnicas_es` y `tecnicas_en`, y regenere.
 
 ## Principios del mapeo

@@ -97,6 +97,8 @@ The connector does not write `__pycache__` (`sys.dont_write_bytecode`).
 
 **Cross-cutting use cases (D204).** Three files with the same structure as a sector, in `galeria/_fuentes/transversales/` (`personas`, `seguridad_con_ia`, `canales_nuevos`): they do not count as a sector. Each case sets its sphere and its level. A case with no verified example in a primary source says so in its description and carries no sources. To add a block: a file in that folder and a line in `TRANSV` in `galeria.py`.
 
+**Case detail (D205).** A case can carry five optional fields, in Spanish and English: `problema_`, `como_funciona_`, `datos_`, `riesgos_` and `medicion_` (`_es` and `_en`). With them, the card states the problem, how it works, the data it needs, its risks and controls and how it is measured. It is general description: no figures and no company names. All five and both languages, or none. Today banking, insurance and the common block carry them.
+
 **Cases as cards (D201).** On the page, each use case is a collapsible card with three tags: technology, SPHERES sphere and ambition level (optimise, augment, transform or enablement). Opening it shows the description, the usual techniques for that technology and the sources for the case. "Where it is heading" and "Figures" are cards too, before the cases; opening one closes the others in the sector. Sphere and level are indicative: `galeria.py` derives them from the function and the lever of the case. To set them by hand, add to the case in its file (`galeria/_fuentes/mercado/<sector>.json`) the optional fields `esfera` ("01" to "09"), `ambicion` (`optimizar`, `aumentar`, `transformar` or `habilitacion`), `tecnicas_es` and `tecnicas_en`, and regenerate.
 
 ## Mapping principles

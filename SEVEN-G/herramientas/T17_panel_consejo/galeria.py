@@ -267,6 +267,17 @@ def citas(ids, refs, numero):
     return "".join(f'<sup><a href="#{numero[i]}" class="cita">{numero[i].split("-")[-1]}</a></sup>' for i in ids)
 
 
+# D205: detalle opcional de un caso (el problema, cómo funciona, datos, riesgos y cómo se mide); sin esos campos la tarjeta no cambia
+DETALLE = [("problema", "El problema", "The problem"), ("como_funciona", "Cómo funciona", "How it works"),
+           ("datos", "Datos que necesita", "Data it needs"), ("riesgos", "Riesgos y controles", "Risks and controls"),
+           ("medicion", "Cómo se mide", "How it is measured")]
+
+
+def detalle(c, lang):
+    k = 1 if lang == "es" else 2
+    return "".join(f'<dt>{d[k]}</dt><dd>{e(c[d[0] + "_" + lang])}</dd>' for d in DETALLE if c.get(d[0] + "_" + lang))
+
+
 def mercado(sector, nombre, refs, lang, con_ejemplo, carpeta=MERCADO):
     ruta = os.path.join(carpeta, f"{sector}.json")
     if not os.path.exists(ruta):
@@ -308,6 +319,7 @@ def mercado(sector, nombre, refs, lang, con_ejemplo, carpeta=MERCADO):
                 f'<span class="chips"><span class="chip">{e(TEC[tec][k])}</span><span class="chip esf">{esf} · {e(ESFERAS[esf][k])}</span>'
                 f'<span class="chip amb {amb}">{e(AMBICION[amb][k])}</span></span></summary>'
                 f'<div class="cuerpo"><p>{e(c["descripcion_" + lang])}{citas(c["fuentes"], refs, numero)}</p><dl>'
+                + detalle(c, lang) +
                 f'<dt>{rot[0]}</dt><dd>{e(funcion)}</dd>'
                 f'<dt>{rot[1]}</dt><dd>{e(PALANCA[c["palanca"]][k])}</dd>'
                 f'<dt>{rot[2]}</dt><dd><strong>{e(TEC[tec][k])}.</strong> {e(tecnicas)}</dd>'
